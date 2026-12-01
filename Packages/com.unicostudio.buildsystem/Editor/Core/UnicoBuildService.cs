@@ -396,13 +396,14 @@ namespace UnicoStudio.BuildSystem.Editor
                 if (snap == null)
                     throw new InvalidOperationException(
                         "BuildJobState.SnapshotJson is empty — no captured dev state to restore.");
-                snap.Restore();
+                var settingsRestored = snap.Restore();
                 // If the restore changed defines (e.g. re-adding TEST_MODE after a Release build), a
                 // recompile is queued — hold any immediately-started next job until the reload lands.
                 if (ProjectDefinesHash(ctx.Request) != definesBefore)
                     s_reloadPending = true;
                 // A failed run produced nothing; roll its version writes and content state back.
-                if (!success && snap.RestoreVersions())
+                var versionsRolledBack = !success && snap.RestoreVersions();
+                if (versionsRolledBack)
                     ctx.AddStep("Rolled back version bumps");
                 if (!success && ContentStateGuard.Restore(state.StartedTicksUtc))
                     ctx.AddStep("Restored addressables content state");
@@ -414,6 +415,14 @@ namespace UnicoStudio.BuildSystem.Editor
                 {
                     ctx.AddStep("Restored stripped packages");
                     s_reloadPending = true;
+                }
+                // The restore and the rollback live only in memory until a save; without this the
+                // file on disk keeps the build's stripped defines (and, after a failure, its bumped
+                // versions) until something else saves the project.
+                if (settingsRestored || versionsRolledBack)
+                {
+                    DevStateSnapshot.SaveRestoredProject();
+                    ctx.AddStep("Saved restored project settings");
                 }
                 restored = true;
                 ctx.AddStep("Restored dev state");

@@ -45,17 +45,46 @@ namespace UnicoStudio.BuildSystem.Editor
             return snap;
         }
 
-        public void Restore()
+        // Puts the captured settings back IN MEMORY and reports whether anything differed. It does
+        // not save: callers save the project when this returns true (see SaveRestoredProject),
+        // because PlayerSettings changes reach ProjectSettings.asset only through a save.
+        public bool Restore()
         {
-            PlayerSettings.SetScriptingDefineSymbols(Platform.ToNamedBuildTarget(), ScriptingDefines);
-            EditorUserBuildSettings.buildAppBundle = BuildAppBundle;
-            UserBuildSettings.DebugSymbols.level = AndroidSymbolMode;
+            var changed = false;
+            var nbt = Platform.ToNamedBuildTarget();
+            if (PlayerSettings.GetScriptingDefineSymbols(nbt) != ScriptingDefines)
+            {
+                PlayerSettings.SetScriptingDefineSymbols(nbt, ScriptingDefines);
+                changed = true;
+            }
+            if (EditorUserBuildSettings.buildAppBundle != BuildAppBundle)
+            {
+                EditorUserBuildSettings.buildAppBundle = BuildAppBundle;
+                changed = true;
+            }
+            if (UserBuildSettings.DebugSymbols.level != AndroidSymbolMode)
+            {
+                UserBuildSettings.DebugSymbols.level = AndroidSymbolMode;
+                changed = true;
+            }
 #if UNICO_HAS_ADDRESSABLES
             var settings = AddressableAssetSettingsDefaultObject.Settings;
-            if (settings && !string.IsNullOrEmpty(AddressablesProfileId))
+            if (settings && !string.IsNullOrEmpty(AddressablesProfileId) && settings.activeProfileId != AddressablesProfileId)
+            {
                 settings.activeProfileId = AddressablesProfileId;
+                changed = true;
+            }
 #endif
+            return changed;
         }
+
+        // Measured on 6000.0.62f1 (2026-12-01): BuildPlayer saves the project mid-build, so
+        // ProjectSettings.asset holds the BUILD's defines and versions until the next save, and
+        // no targeted API persists PlayerSettings — AssetDatabase.SaveAssetIfDirty and
+        // InternalEditorUtility.SaveToSerializedFileAndForget both leave the file untouched. The
+        // global save is the only working one; like Ctrl+S, it also writes any other asset the
+        // editor holds dirty at that moment.
+        public static void SaveRestoredProject() => AssetDatabase.SaveAssets();
 
         // A failed run produced nothing — its version writes (bundleVersion, the platform build
         // code, the addressables VERSION_NO store) roll back so a retry starts from clean values

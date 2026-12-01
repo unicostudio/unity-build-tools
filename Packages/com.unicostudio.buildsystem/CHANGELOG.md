@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.15.1] - 2026-12-01
+
+### Fixed
+- **The restored dev state is now saved to disk.** `Finish` (success and failure) and crash
+  recovery put the scripting defines, app-bundle flag, symbol level and Addressables profile
+  back — and on failure the version bumps — only in memory. `BuildPlayer` saves the project
+  mid-build, so `ProjectSettings/ProjectSettings.asset` kept the BUILD's state on disk (for
+  example without a stripped `UNITY_MCP_READY`, or with `TEST_MODE` added) until something
+  else saved the project; `git diff` showed a define as lost, and the stale file could be
+  committed. Reported on BT5 after an Android Test build; reproduced here with a panel-path
+  Android Test build (disk `Android: TEST_MODE` while memory had none) and fixed (disk matches
+  memory before the editor exits).
+  - `DevStateSnapshot.Restore()` now returns whether it changed anything; `Finish` and
+    recovery save the project when the restore or the version rollback changed something, and
+    `Finish` records a `Saved restored project settings` step.
+  - The save is the global `AssetDatabase.SaveAssets()`. Measured: no targeted API persists
+    PlayerSettings (`AssetDatabase.SaveAssetIfDirty` on the PlayerSettings object and
+    `InternalEditorUtility.SaveToSerializedFileAndForget` both leave the file untouched). Like
+    Ctrl+S, the save also writes any other asset the editor holds dirty at that moment.
+  - The CLI path was not affected in practice: `CiCompletionWatcher` already saves before
+    exiting. Suite 344 -> 346.
+
 ## [0.15.0] - 2026-11-17
 
 ### Added
