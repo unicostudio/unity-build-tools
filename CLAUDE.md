@@ -3,7 +3,7 @@
 UPM monorepo. Repo root is a REAL Unity 6000.0.62f1 dev project (open it to compile/test the
 packages in place). Two packages under `Packages/`:
 
-- `com.unicostudio.buildsystem` (current: 0.15.0) — panel + headless build pipeline, full
+- `com.unicostudio.buildsystem` (current: 0.15.1) — panel + headless build pipeline, full
   EditMode suite under `Tests/Editor/`.
 - `com.unicostudio.versiontracker` (current: 1.8.0) — build-info export; EditMode suite (25)
   since 1.7.0, wired into the CI gate. NOT consumed by the hosts: both dropped it from their
@@ -34,7 +34,7 @@ On any problem: STOP and consult — do not improvise around a failure.
 ## Release ritual (per package)
 
 `package.json` version bump + `CHANGELOG.md` entry + commit + tag `<package-id>/<version>`
-(e.g. `com.unicostudio.buildsystem/0.15.0`) + push main and the tag. Then per host:
+(e.g. `com.unicostudio.buildsystem/0.15.1`) + push main and the tag. Then per host:
 edit the manifest pin, run headless `-runTests -testPlatform EditMode`, verify lock hash ==
 tag commit, commit manifest+lock together.
 
@@ -43,10 +43,10 @@ tag commit, commit manifest+lock together.
 - Headless runs need the target project's Unity editor CLOSED (check `pgrep -f MacOS/Unity`).
 - `-batchmode -nographics -quit` for compile checks; `-runTests -testPlatform EditMode
   -testResults <xml>` for suites (never combine `-runTests` with `-quit`).
-- Suite baselines (2026-11-17, buildsystem 0.15.0 / versiontracker 1.8.0): this repo 370/0
-  (buildsystem 344 + versiontracker 25 + 1 Unity Addressables doc stub). Hosts (only
-  buildsystem is in their `testables`): buildsystem must be 344; host totals NOT measured
-  since the 0.15.0 pin bump (last measured 2026-08-25 at buildsystem 305: BTA host 118,
+- Suite baselines (2026-12-01, buildsystem 0.15.1 / versiontracker 1.8.0): this repo 372/0
+  (buildsystem 346 + versiontracker 25 + 1 Unity Addressables doc stub). Hosts (only
+  buildsystem is in their `testables`): buildsystem must be 346 at 0.15.1 (344 at 0.15.0);
+  host totals NOT measured since the 0.15.x pin bumps (last measured 2026-08-25 at buildsystem 305: BTA host 118,
   BT5 host 321 — both keep growing with team PRs). A count drift is a finding, not noise —
   name it.
 
