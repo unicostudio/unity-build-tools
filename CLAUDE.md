@@ -45,10 +45,16 @@ tag commit, commit manifest+lock together.
   -testResults <xml>` for suites (never combine `-runTests` with `-quit`).
 - Suite baselines (2026-12-01, buildsystem 0.15.1 / versiontracker 1.8.0): this repo 372/0
   (buildsystem 346 + versiontracker 25 + 1 Unity Addressables doc stub). Hosts (only
-  buildsystem is in their `testables`): buildsystem must be 346 at 0.15.1 (344 at 0.15.0);
-  host totals NOT measured since the 0.15.x pin bumps (last measured 2026-08-25 at buildsystem 305: BTA host 118,
-  BT5 host 321 — both keep growing with team PRs). A count drift is a finding, not noise —
+  buildsystem is in their `testables`): buildsystem must be 346 at 0.15.1 (344 at 0.15.0).
+  BTA 2511/0 at the 0.15.1 pin (2026-12-01, Unity 6000.3.25f1: Assembly-CSharp-Editor 2117 +
+  Unico.EventRewards.Tests 37 + buildsystem 346 + Amazon.Editor 10 + Addressables doc stub 1).
+  BT5 total NOT measured since the 0.15.x pin bumps (last measured 2026-08-25: host 321 at
+  buildsystem 305). Host suites grow with team PRs. A count drift is a finding, not noise —
   name it.
+- Both hosts now run Unity 6000.3.25f1 (BTA `6faf74cac`, BT5 `f403a555d`) while this repo stays on
+  6000.0.62f1. The 0.15.1 package compiled and passed on 6000.3 in BTA with no package
+  warnings or obsolete messages; measurements recorded here (e.g. "no targeted PlayerSettings
+  save API") were taken on 6000.0.62f1.
 
 ## Consumers (hosts)
 
