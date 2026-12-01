@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Unity.Android.Types;
+using UnityEditor;
 using UnityEngine;
 using UnicoStudio.BuildSystem.Editor;
 
@@ -48,6 +49,35 @@ namespace UnicoStudio.BuildSystem.Tests
             Assert.AreEqual(17, back.AndroidVersionCode);
             Assert.AreEqual("9", back.IosBuildNumber);
             Assert.AreEqual(11, back.AddressablesVersion);
+        }
+
+        // Finish and crash recovery save the project only when Restore actually put something
+        // back (measured 2026-12-01: PlayerSettings changes stay in memory until a global
+        // AssetDatabase.SaveAssets — BuildPlayer saves mid-build, so without a save after the
+        // restore ProjectSettings.asset keeps the build's define-stripped state on disk).
+        [Test]
+        public void Restore_OfAnUnchangedState_ReportsNoChange()
+        {
+            Assert.IsFalse(DevStateSnapshot.Capture(BuildPlatform.Android).Restore());
+        }
+
+        [Test]
+        public void Restore_AfterABuildChangedASetting_ReportsChange_AndPutsItBack()
+        {
+            var original = EditorUserBuildSettings.buildAppBundle;
+            var snap = DevStateSnapshot.Capture(BuildPlatform.Android);
+            try
+            {
+                EditorUserBuildSettings.buildAppBundle = !original;
+
+                Assert.IsTrue(snap.Restore());
+                Assert.AreEqual(original, EditorUserBuildSettings.buildAppBundle);
+                Assert.IsFalse(snap.Restore(), "a second restore has nothing left to put back");
+            }
+            finally
+            {
+                EditorUserBuildSettings.buildAppBundle = original;
+            }
         }
 
         [Test]

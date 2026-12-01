@@ -137,9 +137,13 @@ namespace UnicoStudio.BuildSystem.Editor
                     try
                     {
                         var snap = JsonUtility.FromJson<DevStateSnapshot>(json);
-                        snap.Restore();
+                        var settingsRestored = snap.Restore();
                         // A crashed run produced nothing — exactly like a failed one, its bumps roll back.
-                        snap.RestoreVersions();
+                        var versionsRolledBack = snap.RestoreVersions();
+                        // Same in-memory-only gap as Finish: save, or the file keeps the crashed
+                        // build's state on disk.
+                        if (settingsRestored || versionsRolledBack)
+                            DevStateSnapshot.SaveRestoredProject();
                         Debug.Log("[Build] Orphaned dev state restored.");
                     }
                     catch (Exception e)
